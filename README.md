@@ -2,7 +2,7 @@
 
 **Final-year Computer Engineering student @ Kathmandu University · Fusemachines AI Fellow 2026 · Kathmandu, Nepal 🇳🇵**
 
-AWS Certified Cloud Practitioner, working toward CloudOps / DevOps roles. My recent projects focus on deploying and operating what I build: Terraform-managed AWS infrastructure, Docker containers behind Nginx, CI/CD with GitHub Actions, and monitoring with CloudWatch. Before this I worked mostly on AI/ML and security projects, and I still do; several of the projects below combine the two.
+I like making messy data reliable: pipelines that check themselves, evaluations you can trust, and models that still hold up outside a notebook. My recent work covers data pipelines with contracts and monitoring, healthcare data (MIMIC-IV), and MLOps. I'm an AWS Certified Solutions Architect – Associate, currently preparing for the DataCamp Data Engineer Associate certification, and **open to Data Engineer / Data Intern roles**.
 
 <a href="https://www.linkedin.com/in/royas-shakya/"><img src="https://img.shields.io/badge/LinkedIn-royas--shakya-0A66C2?style=flat&logo=linkedin&logoColor=white"/></a>
 <a href="mailto:shkroyas@gmail.com"><img src="https://img.shields.io/badge/Email-shkroyas%40gmail.com-D14836?style=flat&logo=gmail&logoColor=white"/></a>
@@ -11,59 +11,69 @@ AWS Certified Cloud Practitioner, working toward CloudOps / DevOps roles. My rec
 
 ---
 
-### ☁️ Cloud & DevOps work
+### 🗄️ Data engineering & analytics
+
+**Self-Healing Data Pipeline** — Fusemachines AI Fellowship capstone (team of 3; private repository)
+- LangGraph agents run a daily OpenAQ → DuckDB → dbt pipeline for Kathmandu air-quality data
+- YAML data contracts validate every table; a run halts and escalates when more than 1% of rows are bad
+- Agents triage failures, find root causes with SQL, and propose reviewed fixes as GitHub PRs that a human must merge
+- **My part:** the daily run, the SQL Investigator agent, the evaluation framework (22-question SQL benchmark, cross-family judges) and Datadog heartbeat monitoring
+- 112/112 unsafe actions blocked · ~20/20 root causes found · 64 checks passed, 0 failed, in the final run
+
+**[Telco Churn MLOps](https://github.com/shkroyas/w17-trackA-churn-mlops)** — reproducible data-to-model pipeline
+- Checksum-pinned source data, split before fitting preprocessing to prevent leakage
+- Five experiments tracked in MLflow; the selected model (F1 0.604, ROC-AUC 0.842) is served through FastAPI from a model registry
+- Drift reports on shifted batches, and a daily Apache Airflow DAG that evaluates a challenger and promotes it only after measured improvement
+
+**ICU Mortality Prediction on MIMIC-IV** — Data Mining elective, KU
+- 668,862 raw chart events → 22,891 first-24-hour measurements → 66 engineered features
+- Leakage-free 5-fold stratified group cross-validation; six models compared; Random Forest AUROC 0.789 (95% CI 0.698–0.877)
+- SHAP shows age, creatinine and lactate as the top predictors, matching clinical thresholds
+
+**[AI Assistant with MLOps pipeline](https://github.com/shkroyas/AI-assistant)** — Fusemachines fellowship (W15–W17)
+- Evaluation-first: 23 configurations tracked in MLflow against a fixed golden set; golden-set truth rose from 44% to 100%
+- Evidently LLM-judge gates, an Airflow nightly regression DAG and Docker-based CI/CD
+
+### ☁️ Cloud & DevOps
 
 **[Pacman AI — deployed on AWS](https://github.com/shkroyas/Pacman-Game)**
-A FastAPI app demonstrating A\* search and Alpha-Beta pruning, used as a vehicle for a full deployment setup:
-- AWS infrastructure in Terraform (EC2, ECR, IAM instance role, SSM, CloudWatch, security groups), with S3 remote state and DynamoDB locking
-- GitHub Actions pipeline: pytest + flake8 → Docker build tagged by commit SHA → push to ECR → deploy via SSM Run Command (no SSH access)
-- Deploy script runs a health check after each release and rolls back to the last good image on failure
-- CloudWatch logs and CPU alarm, a Synthetics canary hitting `/api/health` every 5 minutes, and SNS email alerts
-- Nginx reverse proxy, an ECR lifecycle policy for untagged images, a recovery runbook, and a cost estimate (Nginx instead of an ALB for a single small instance)
+- 31 AWS resources in Terraform (EC2, ECR, IAM, SSM, CloudWatch), with S3 remote state and DynamoDB locking
+- GitHub Actions: tests → Docker build → ECR → SSH-free deploy via SSM, with health-check rollback
+- CloudWatch alarms, a Synthetics canary every 5 minutes and SNS alerts
 
-**[AI Assistant with MLOps pipeline](https://github.com/shkroyas/AI-assistant)** — Fusemachines fellowship coursework (W15–W17), consolidated into one deployable system
-- FastAPI service with a Streamlit dashboard; Qdrant for retrieval, Redis for response caching, MLflow for experiment tracking and prompt versions
-- LLM routing through litellm with retries, fallback across hosted providers, and a local Ollama fallback
-- Evaluation harness that scores agent traces, an Evidently-based regression judge, and a promotion gate that decides whether a new prompt version goes live
-- Packaged with Docker Compose; Kubernetes manifests (Kustomize) and a Helm chart; scripts for running on k3s on EC2
-
-**Self-Healing ETL Assistant** — Data Engineering Intern, Fusemachines (Aug 2026 – present, team project in progress)
-- Assistant that turns architecture diagrams and schema evidence into verifier-gated Airflow/Pandas ETL pipelines, with drift detection, bounded repair and rollback
-- My role: Diagram & Schema Understanding Lead; I also work on deployment with Docker, Kubernetes, Prometheus and Grafana
-
-### 🔐 AI & security projects
+### 🔐 AI & security
 
 **[BankSentinel AI](https://github.com/shkroyas/DeerHack-Project)** — 🏆 Overall Winner, Global IME AI/ML Hackathon 2026 (Team EigenThreat)
-Five-agent intrusion detection system for banking networks: TLS fingerprinting (JA3/JA3S) for C2 detection, Isolation Forest on flow data, a PyTorch BiLSTM behavior model calibrated to Nepal's banking calendar, and Bayesian fusion into a single risk score to cut alert noise. SHAP explainability, MITRE ATT&CK mapping, a documented 0.99% validation false-positive rate, and a React SOC dashboard over WebSockets with a red-team simulator and SHA-256 hash-chained audit log.
+Five-agent intrusion detection for banking networks, trained on 1M+ network flows (CTU-13, CICIDS-2017). Regime-aware Isolation Forests, a BiLSTM behavior model and Bayesian fusion into one risk score; 0.99% validation false-positive rate.
 
-**[SmartKagazPatra](https://github.com/shkroyas/SmartKagazPatra)** — OCR for handwritten Nepali documents (DAN / CRNN + CTC), with text detection and semantic analysis.
+**[SmartKagazPatra](https://github.com/shkroyas/SmartKagazPatra)** — full-page OCR for handwritten Nepali on 1,456 collected documents (14.9% CER), plus BERTopic topic modelling.
 
-**[CyberTrack](https://github.com/Ankit0581206/Cyber-Track)** — Team project: React/Django cybercrime reporting platform with RoBERTa complaint classification and LLM-based urgency scoring.
-
-**[Decent Chat](https://github.com/shkroyas/Project_DecentChat)** — Team semester project: React/Node chat app with a Flask API that flags offensive messages (logistic regression) and reports them by email.
+**[CyberTrack](https://github.com/Ankit0581206/Cyber-Track)** — team project: cybercrime reporting platform; RoBERTa classification of 114K complaints across 10 categories.
 
 ### 🧰 Tools I've used in these projects
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat&logo=mysql&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=flat&logo=duckdb&logoColor=black)
+![dbt](https://img.shields.io/badge/dbt-FF694B?style=flat&logo=dbt&logoColor=white)
+![Apache Airflow](https://img.shields.io/badge/Apache_Airflow-017CEE?style=flat&logo=apacheairflow&logoColor=white)
+![pandas](https://img.shields.io/badge/pandas-150458?style=flat&logo=pandas&logoColor=white)
+![MLflow](https://img.shields.io/badge/MLflow-0194E2?style=flat&logo=mlflow&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat&logo=scikitlearn&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat&logo=amazonwebservices&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=flat&logo=terraform&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat&logo=docker&logoColor=white)
-![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=flat&logo=kubernetes&logoColor=white)
-![Helm](https://img.shields.io/badge/Helm-0F1689?style=flat&logo=helm&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat&logo=githubactions&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-009639?style=flat&logo=nginx&logoColor=white)
 ![Linux](https://img.shields.io/badge/Linux-FCC624?style=flat&logo=linux&logoColor=black)
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DC382D?style=flat&logo=redis&logoColor=white)
-![MLflow](https://img.shields.io/badge/MLflow-0194E2?style=flat&logo=mlflow&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=flat&logo=react&logoColor=61DAFB)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat&logo=pytorch&logoColor=white)
 
 ### 🏅 Recognition & learning
 
 - 🏆 Overall Winner — Global IME AI/ML Hackathon 2026 ([announcement](https://www.linkedin.com/posts/royas-shakya_participating-in-the-second-edition-of-global-activity-7482410995596959744-u8Lp))
 - 🥈 First Runner-Up — Asian Hack 2025 (Mentor Matrix, team of four)
-- ☁️ Top 60 Performer — Leapfrog 60 Days Challenge, 2025 and 2026
-- ☁️ **AWS Certified Cloud Practitioner** (Sep 2026)
+- ☁️ **AWS Certified Solutions Architect – Associate** · AWS Certified Cloud Practitioner (Sep 2026)
 - ☁️ [AWS Academy Graduate – Cloud Foundations](https://www.credly.com/go/gVHQhSYL) · AWS Fellowship Cohort 2.0 (AWS Cloud Club TU)
-- 📚 Currently studying for AWS Solutions Architect – Associate (SAA-C03)
+- 📚 In progress: DataCamp Data Engineer Associate
+- Top 60 Performer — Leapfrog 60 Days Challenge, 2025 and 2026
